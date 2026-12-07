@@ -1,0 +1,77 @@
+services:
+  axon-server:
+    image: axoniq/axonserver:4.10.3
+    container_name: axon-server
+    ports: ["8024:8024","8124:8124"]
+    environment:
+      AXONIQ_AXONSERVER_STANDALONE: "true"
+    volumes: ["axon-data:/axonserver/data","axon-events:/axonserver/events"]
+  discovery-service:
+    build:
+      context: .
+      dockerfile: ./discovery-service/Dockerfile
+    ports: ["8761:8761"]
+  config-server:
+    build:
+      context: .
+      dockerfile: ./config-server/Dockerfile
+    ports: ["8888:8888"]
+    depends_on: [discovery-service]
+    environment: {EUREKA_URL: "http://discovery-service:8761/eureka/"}
+  beneficiary-service:
+    build:
+      context: .
+      dockerfile: ./beneficiary-service/Dockerfile
+    ports: ["8081:8081"]
+    depends_on: [axon-server, discovery-service]
+    environment:
+      AXON_SERVERS: "axon-server:8124"
+      EUREKA_URL: "http://discovery-service:8761/eureka/"
+      DB_URL: "jdbc:postgresql://postgres:5432/bank_beneficiaries"
+      DB_USER: "bank"
+      DB_PASSWORD: "bankpass"
+      DB_DRIVER: "org.postgresql.Driver"
+    depends_on: [axon-server, discovery-service, config-server, postgres]
+  transfer-service:
+    build:
+      context: .
+      dockerfile: ./transfer-service/Dockerfile
+    ports: ["8082:8082"]
+    environment:
+      AXON_SERVERS: "axon-server:8124"
+      EUREKA_URL: "http://discovery-service:8761/eureka/"
+      DB_URL: "jdbc:postgresql://postgres:5432/bank_transfers"
+      DB_USER: "bank"
+      DB_PASSWORD: "bankpass"
+      DB_DRIVER: "org.postgresql.Driver"
+    depends_on: [axon-server, discovery-service, config-server, postgres]
+  chatbot-service:
+    build:
+      context: .
+      dockerfile: ./chatbot-service/Dockerfile
+    ports: ["8083:8083"]
+    environment: {EUREKA_URL: "http://discovery-service:8761/eureka/"}
+    depends_on: [discovery-service]
+  gateway-service:
+    build:
+      context: .
+      dockerfile: ./gateway-service/Dockerfile
+    ports: ["8080:8080"]
+    environment: {EUREKA_URL: "http://discovery-service:8761/eureka/"}
+    depends_on: [discovery-service, config-server, beneficiary-service, transfer-service, chatbot-service]
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: bank
+      POSTGRES_PASSWORD: bankpass
+      POSTGRES_DB: postgres
+    ports: ["5432:5432"]
+    volumes: ["postgres-data:/var/lib/postgresql/data","./infra/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql:ro"]
+  frontend:
+    build: ./frontend
+    ports: ["5173:80"]
+    depends_on: [gateway-service]
+volumes:
+  axon-data:
+  axon-events:
+  postgres-data:

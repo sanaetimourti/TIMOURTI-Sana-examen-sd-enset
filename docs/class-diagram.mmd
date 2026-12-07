@@ -1,0 +1,13 @@
+classDiagram
+ class Beneficiary {UUID id; String firstName; String lastName; String rib; BeneficiaryType type}
+ class Transfer {UUID id; UUID beneficiaryId; String sourceRib; BigDecimal amount; String description; Instant date; TransferType type; TransferStatus status}
+ class BeneficiaryAggregate {+create(command); +on(event)}
+ class TransferAggregate {+create(command); +changeStatus(command)}
+ class BeneficiaryCreatedEvent
+ class TransferCreatedEvent
+ class TransferStatusChangedEvent
+ BeneficiaryAggregate --> BeneficiaryCreatedEvent
+ TransferAggregate --> TransferCreatedEvent
+ TransferAggregate --> TransferStatusChangedEvent
+ Transfer --> Beneficiary
+ Transfer --> TransferStatus

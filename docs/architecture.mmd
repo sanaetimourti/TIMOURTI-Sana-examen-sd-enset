@@ -1,0 +1,15 @@
+flowchart LR
+  U[Client Web / Mobile] --> FE[React Frontend]
+  FE --> GW[Spring Cloud Gateway]
+  GW --> DS[Eureka Discovery]
+  GW --> BS[Beneficiary Service]
+  GW --> TS[Transfer Service]
+  GW --> CS[Chatbot Service / MCP]
+  BS --> AX[Axon Server<br/>Command Bus + Event Store]
+  TS --> AX
+  BS --> DB1[(PostgreSQL<br/>Beneficiary Read Model)]
+  TS --> DB2[(PostgreSQL<br/>Transfer Read Model)]
+  CS -. MCP tools / read queries .-> GW
+  CFG[Spring Cloud Config] -. central configuration .-> BS
+  CFG -.-> TS
+  CFG -.-> GW
