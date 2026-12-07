@@ -65,5 +65,4 @@ Pour une mise en production, protéger Gateway et services avec Spring Security 
 ## Limites explicites du POC
 Le sujet autorise la simulation privée de validation du RIB et du solde. Le solde simulé est fixé à 100 000 DH. L'assistant expose un endpoint MCP JSON-RPC pédagogique et une réponse déterministe; il ne dépend pas d'un LLM externe et les outils MCP `list_beneficiaries` et `list_transfers` interrogent les endpoints de lecture via la Gateway. Il s'agit d'un transport HTTP JSON-RPC pédagogique; la prise en charge complète des sessions/notifications MCP et d'un LLM reste à ajouter avant une mise en production.
 
-## Diagrammes
-Les sources Mermaid sont dans `docs/architecture.mmd` et `docs/class-diagram.mmd`.
+
